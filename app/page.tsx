@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Stack } from "./Stack";
 import { Localis } from "./Localis";
+import GitHubProjects from "./GitHubProjects";
 import { profile } from "./profile";
 
 const sections = ["Home", "Work", "About", "Contact"];
@@ -188,6 +189,7 @@ export default function Page() {
             Selected work<span>.</span>
           </h2>
           <Localis />
+          <GitHubProjects />
         </section>
         <section id="about">
           <div className="wrap about">
