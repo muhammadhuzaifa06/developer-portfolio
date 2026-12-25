@@ -1,0 +1,27 @@
+{
+  "name": "huzaifa-portfolio",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next dev --webpack",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "three": "0.180.0",
+    "gsap": "3.13.0",
+    "@fontsource-variable/manrope": "5.2.6",
+    "@fontsource/ibm-plex-mono": "5.2.6",
+    "lucide-react": "0.544.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/react": "19",
+    "@types/node": "22",
+    "@types/three": "0.180.0",
+    "@tailwindcss/postcss": "4.1.13",
+    "tailwindcss": "4.1.13"
+  }
+}
