@@ -11,7 +11,7 @@ export function Localis() {
   const [online, setOnline] = useState(false);
   const [booked, book] = useState<string[]>([]);
   const [queue, setQueue] = useState<string[]>([]);
-  const [info, say] = useState("Select a purple seat to book it offline.");
+  const [info, say] = useState("Select a silver seat to book it offline.");
   function reserve(id: string) {
     if (booked.includes(id) || (!online && !local.includes(id))) return;
     book([...booked, id]);
@@ -108,7 +108,7 @@ export function Localis() {
                 setOnline(false);
                 book([]);
                 setQueue([]);
-                say("Select a purple seat to book it offline.");
+                say("Select a silver seat to book it offline.");
               }}
             >
               <RotateCcw size={15} />
@@ -120,3 +120,4 @@ export function Localis() {
     </article>
   );
 }
+

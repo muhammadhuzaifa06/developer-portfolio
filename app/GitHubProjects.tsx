@@ -10,16 +10,34 @@ interface Repository {
   html_url: string;
   homepage: string | null;
   language: string | null;
-  stargazers_count: number;
-  forks_count: number;
+  stargazers_count?: number;
+  forks_count?: number;
   topics: string[];
   fork: boolean;
   archived: boolean;
 }
 
+// Render the two verified projects immediately, even in a local file preview.
+// A successful response replaces this snapshot, respecting changes to GitHub topics.
+const savedProjects: Repository[] = [
+  {
+    id: -1, name: "Heart Disease Prediction",
+    description: "Compare three machine learning models on 303 Cleveland records. Adjust the decision threshold to see how missed cases and false alarms change.",
+    html_url: "https://github.com/muhammadhuzaifa06/heart-disease-prediction",
+    homepage: "https://heart-disease-prediction-one-gamma.vercel.app/",
+    language: "Python", topics: ["scikit-learn","classification"], fork: false, archived: false
+  },
+  {
+    id: -2, name: "Python Lab Activities",
+    description: "A collection of Python programming exercises from my coursework.",
+    html_url: "https://github.com/muhammadhuzaifa06/Python-lab-activities",
+    homepage: null, language: "Python", topics: [], fork: false, archived: false
+  }
+];
+
 export default function GitHubProjects() {
-  const [projects, setProjects] = useState<Repository[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [projects, setProjects] = useState<Repository[]>(savedProjects);
+
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -69,41 +87,12 @@ export default function GitHubProjects() {
         if (!controller.signal.aborted) {
           setError(true);
         }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
       }
     }
 
-const timer = window.setTimeout(() => {
-  void fetchProjects();
-}, 0);
-
-return () => {
-  window.clearTimeout(timer);
-  controller.abort();
-};
+    void fetchProjects();
+    return () => controller.abort();
   }, []);
-
-  if (loading) {
-    return <p className="py-8">Loading projects...</p>;
-  }
-
-  if (error) {
-    return (
-      <div className="py-8">
-        <a
-          href="https://github.com/muhammadhuzaifa06"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-violet-600 font-semibold"
-        >
-          Explore my projects on GitHub
-        </a>
-      </div>
-    );
-  }
 
   if (projects.length === 0) return null;
 
@@ -113,7 +102,7 @@ return () => {
         More projects<span className="text-violet-600">.</span>
       </h3>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2  gap-6">
         {projects.map((repo) => (
           <article
             key={repo.id}
@@ -122,7 +111,7 @@ return () => {
             <div className="flex justify-between items-center mb-5">
               <Github size={28} className="text-violet-600" />
 
-              <div className="flex gap-4 text-sm text-gray-500">
+              {repo.stargazers_count != null && repo.forks_count != null && <div className="flex gap-4 text-sm text-gray-500">
                 <span className="flex items-center gap-1">
                   <Star size={16} />
                   {repo.stargazers_count}
@@ -132,7 +121,7 @@ return () => {
                   <GitFork size={16} />
                   {repo.forks_count}
                 </span>
-              </div>
+              </div>}
             </div>
 
             <h4 className="text-xl font-bold capitalize mb-3 break-words">
@@ -189,6 +178,7 @@ return () => {
           </article>
         ))}
       </div>
+      {error && <p className="py-8">Showing saved projects. <a href="https://github.com/muhammadhuzaifa06" className="underline">View GitHub profile ↗</a></p>}
     </div>
   );
 }
