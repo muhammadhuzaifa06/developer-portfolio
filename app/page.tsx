@@ -9,7 +9,7 @@ import {
   Mail,
   Menu,
   X,
-  Blocks,
+  ArrowDownRight,
 } from "lucide-react";
 import { Stack } from "./Stack";
 import { Localis } from "./Localis";
@@ -52,7 +52,7 @@ function Header() {
       <div className="wrap bar">
         <a className="brand" href="#home" onClick={() => toggle(false)}>
           <img src="/mark.svg" alt="" width="36" height="32" />
-          Huzaifa<span>.</span>
+          <Letters text="Huzaifa."/>
         </a>
         <nav id="nav" className={open ? "open" : ""}>
           {sections.map((s) => (
@@ -102,7 +102,7 @@ function Contact() {
     <footer id="contact">
       <div className="wrap">
         <h2>
-          Get in touch<span>.</span>
+          <Letters text="Get in touch."/>
         </h2>
         <p>
           I’m looking for internship opportunities and people to build with.
@@ -133,22 +133,106 @@ function Contact() {
   );
 }
 
+function Letters({text}:{text:string}){
+  return <>{text.split(" ").map((word,i)=>
+    <span className="pearlWord" key={i}>{i>0?" ":""}{Array.from(word,(letter,j)=>
+      <span className="pearlKey" key={j}><span>{letter}</span></span>
+    )}</span>)}</>;
+}
+
+// Native highlights leave dynamic GitHub content and text selection intact.
+function PearlLight(){
+  useEffect(()=>{
+    const lamp=document.getElementById("pearlLight")!;
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+    let x=0,y=0,frame=0,active=false;
+    let card:HTMLElement|null=null,control:HTMLElement|null=null;
+    const supports=typeof Highlight!=="undefined" && !!CSS.highlights;
+    function illuminate(){
+      frame=0;
+      const hit=document.elementFromPoint(x,y);
+      lamp.style.transform="translate3d("+x+"px,"+y+"px,0)";
+      lamp.style.opacity="1";
+      const panel=hit?.closest<HTMLElement>(".project,.bg-white,.lab,dl>div")??null;
+      const button=hit?.closest<HTMLElement>("a,button:not(:disabled)")??null;
+      if(card!==panel)card?.classList.remove("litPanel");
+      if(control!==button)control?.classList.remove("litControl");
+      card=panel;control=button;
+      for(const node of [panel,button]){
+        if(!node)continue;
+        const r=node.getBoundingClientRect();
+        node.style.setProperty("--px",x-r.left+"px");
+        node.style.setProperty("--py",y-r.top+"px");
+        node.classList.add(node===button?"litControl":"litPanel");
+      }
+      if(!supports)return;
+      CSS.highlights.delete("pearl");
+      CSS.highlights.delete("halo");
+      if(!hit || hit.closest(".pearlWord,.symbol,.dark,.switch,.theatre"))return;
+      const pos=document.caretPositionFromPoint?.(x,y);
+      const fallback=pos?null:document.caretRangeFromPoint?.(x,y);
+      const node=pos?.offsetNode??fallback?.startContainer;
+      const index=pos?.offset??fallback?.startOffset??0;
+      if(!(node instanceof Text)||!hit.contains(node))return;
+      for(const start of [index,index-1]){
+        if(start<0||start>=node.length)continue;
+        const range=new Range();
+        range.setStart(node,start);range.setEnd(node,start+1);
+        const rect=range.getBoundingClientRect();
+        if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)continue;
+        const halo=new Range();
+        halo.setStart(node,Math.max(0,start-3));halo.setEnd(node,Math.min(node.length,start+4));
+        CSS.highlights.set("halo",new Highlight(halo));
+        CSS.highlights.set("pearl",new Highlight(range));
+        break;
+      }
+    }
+    function clear(){
+      cancelAnimationFrame(frame);frame=0;active=false;
+      lamp.style.opacity="0";
+      card?.classList.remove("litPanel");
+      control?.classList.remove("litControl");
+      if(supports){CSS.highlights.delete("halo");CSS.highlights.delete("pearl")}
+    }
+    function schedule(){if(active&&!frame)frame=requestAnimationFrame(illuminate)}
+    function move(e:PointerEvent){
+      if(e.pointerType==="touch"||reduce.matches)return;
+      x=e.clientX;y=e.clientY;active=true;schedule();
+    }
+    window.addEventListener("pointermove",move);
+    window.addEventListener("scroll",schedule);
+    window.addEventListener("blur",clear);
+    document.documentElement.addEventListener("pointerleave",clear);
+    reduce.addEventListener("change",clear);
+    return ()=>{
+      clear();
+      window.removeEventListener("pointermove",move);
+      window.removeEventListener("scroll",schedule);
+      window.removeEventListener("blur",clear);
+      document.documentElement.removeEventListener("pointerleave",clear);
+      reduce.removeEventListener("change",clear);
+    };
+  },[]);
+  return <div aria-hidden="true" id="pearlLight"/>;
+}
+
 export default function Page() {
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <PearlLight />
       <Header />
       <main id="main">
         <section id="home">
           <div className="wrap hero">
             <div className="intro">
               <div className="available">Open to internships</div>
-              <h1>
-                Muhammad
+              <div className="snippet">// AI &amp; machine learning</div><h1>
+                <Letters text="Muhammad"/>
                 <br />
-                Huzaifa<span>.</span>
+                <Letters text="Huzaifa."/>
               </h1>
               <p>
                 I’m a computer science student in Bengaluru, specialising in{" "}
@@ -157,7 +241,7 @@ export default function Page() {
               </p>
               <div className="actions flex flex-wrap items-center gap-4">
                 <a className="btn dark" href="#work">
-                  <Blocks size={19} />
+                  <ArrowDownRight size={19} />
                   View my work
                 </a>
                 <a
@@ -186,7 +270,7 @@ export default function Page() {
         </section>
         <section className="wrap blockSection" id="work">
           <h2>
-            Selected work<span>.</span>
+            <Letters text="Selected work."/>
           </h2>
           <Localis />
           <GitHubProjects />
@@ -195,7 +279,7 @@ export default function Page() {
           <div className="wrap about">
             <div>
               <h2>
-                About me<span>.</span>
+                <Letters text="About me."/>
               </h2>
               <p>
                 I study Computer Science Engineering at Jain University in
@@ -242,3 +326,4 @@ export default function Page() {
     </>
   );
 }
+
